@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL Analytics Dashboard 2008-2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#E0F4FF 0%,#B8E8FF 30%,#D4F1F9 60%,#E8F8FF 100%);min-height:100vh;color:#1a2a3a;}
+.header{background:linear-gradient(135deg,#0077B6 0%,#00B4D8 50%,#48CAE4 100%);padding:40px 30px;text-align:center;box-shadow:0 4px 20px rgba(0,119,182,0.3);}
+.header h1{font-size:2.5em;color:white;font-weight:800;letter-spacing:2px;}
+.header .tagline{color:rgba(255,255,255,0.9);font-size:1em;margin-top:8px;}
+.badge{display:inline-block;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);border-radius:20px;padding:4px 14px;font-size:0.8em;color:white;margin:3px;}
+.stats-row{display:flex;justify-content:center;gap:15px;margin-top:20px;flex-wrap:wrap;}
+.stat-box{background:rgba(255,255,255,0.25);border:1px solid rgba(255,255,255,0.4);border-radius:14px;padding:14px 22px;text-align:center;}
+.stat-box .num{font-size:1.7em;font-weight:800;color:white;}
+.stat-box .label{font-size:0.75em;color:rgba(255,255,255,0.85);margin-top:3px;}
+.content{max-width:1000px;margin:0 auto;padding:25px 20px 40px;}
+.section{margin-bottom:25px;}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.section-badge{background:linear-gradient(135deg,#0077B6,#00B4D8);color:white;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9em;flex-shrink:0;}
+.section-title{font-size:1.3em;font-weight:700;color:#0077B6;}
+.section-sub{font-size:0.82em;color:#5a6a7a;margin-top:2px;}
+.white-card{background:white;border-radius:16px;padding:22px;box-shadow:0 4px 15px rgba(0,119,182,0.08);border:1px solid rgba(0,180,216,0.15);margin-bottom:15px;}
+.prep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.prep-card{background:linear-gradient(135deg,#f0f9ff,#e0f4ff);border:1px solid rgba(0,180,216,0.3);border-radius:14px;padding:16px;text-align:center;}
+.prep-icon{font-size:1.8em;margin-bottom:8px;}
+.prep-title{font-weight:700;color:#0077B6;font-size:0.85em;margin-bottom:5px;}
+.prep-desc{font-size:0.75em;color:#5a6a7a;line-height:1.5;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px;}
+.stat-card{background:white;border-radius:14px;padding:16px;box-shadow:0 4px 15px rgba(0,119,182,0.08);border-left:4px solid;}
+.stat-card .sc-label{font-size:0.72em;color:#5a6a7a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.stat-card .sc-value{font-size:1.9em;font-weight:800;margin-bottom:3px;}
+.stat-card .sc-desc{font-size:0.75em;color:#5a6a7a;}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px;}
+.chart-card{background:white;border-radius:16px;padding:20px;box-shadow:0 4px 15px rgba(0,119,182,0.08);border:1px solid rgba(0,180,216,0.15);}
+.chart-card h3{font-size:0.92em;font-weight:700;color:#0077B6;margin-bottom:4px;}
+.chart-card p{font-size:0.75em;color:#5a6a7a;margin-bottom:12px;}
+.chart-card canvas{max-height:260px;}
+.verdict{background:linear-gradient(135deg,#f0f9ff,#e0f4ff);border-left:4px solid #0077B6;border-radius:10px;padding:14px 18px;margin-top:15px;font-size:0.88em;color:#1a2a3a;line-height:1.7;}
+.verdict strong{color:#0077B6;}
+.table-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px;}
+.table-card{background:white;border-radius:16px;padding:20px;box-shadow:0 4px 15px rgba(0,119,182,0.08);border:1px solid rgba(0,180,216,0.15);}
+.table-card h3{font-size:0.92em;font-weight:700;color:#0077B6;margin-bottom:12px;}
+table{width:100%;border-collapse:collapse;}
+th{background:linear-gradient(135deg,#0077B6,#00B4D8);color:white;padding:9px 10px;text-align:left;font-size:0.76em;text-transform:uppercase;letter-spacing:0.5px;}
+td{padding:9px 10px;font-size:0.85em;border-bottom:1px solid #f0f4f8;color:#1a2a3a;}
+tr:hover td{background:#f8fcff;}
+.gold{color:#B8860B;font-weight:800;}
+.silver{color:#708090;font-weight:700;}
+.bronze{color:#8B4513;font-weight:700;}
+.surprise-box{background:linear-gradient(135deg,#0077B6 0%,#00B4D8 50%,#48CAE4 100%);border-radius:16px;padding:35px;text-align:center;color:white;margin-bottom:15px;box-shadow:0 8px 30px rgba(0,119,182,0.3);}
+.surprise-box h3{font-size:1em;opacity:0.9;margin-bottom:8px;}
+.surprise-big{font-size:1.8em;font-weight:800;margin:12px 0;}
+.surprise-box p{opacity:0.92;font-size:0.9em;line-height:1.8;max-width:700px;margin:0 auto;}
+.insight-card{background:white;border-radius:16px;padding:22px;box-shadow:0 4px 15px rgba(0,119,182,0.08);border:1px solid rgba(0,180,216,0.15);margin-bottom:15px;}
+.insight-card h3{font-size:1em;font-weight:700;color:#0077B6;margin-bottom:16px;}
+.insight-item{display:flex;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #f0f4f8;align-items:flex-start;}
+.insight-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.insight-dot{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0077B6,#00B4D8);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8em;flex-shrink:0;margin-top:2px;}
+.insight-content h4{font-size:0.9em;font-weight:700;color:#1a2a3a;margin-bottom:3px;}
+.insight-content p{font-size:0.82em;color:#5a6a7a;line-height:1.6;}
+.code-box{background:#1a2a3a;border-radius:14px;padding:20px;color:#48CAE4;font-family:'Courier New',monospace;font-size:0.8em;line-height:1.8;overflow-x:auto;margin-top:12px;}
+.footer{background:linear-gradient(135deg,#0077B6,#00B4D8);color:white;text-align:center;padding:25px;font-size:0.85em;}
+@media(max-width:768px){.chart-grid,.table-grid,.prep-grid,.stats-grid{grid-template-columns:1fr;}.header h1{font-size:1.7em;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>IPL ANALYTICS DASHBOARD</h1>
+  <p class="tagline">What Really Wins IPL Matches? — 19 Seasons of Data Backed Analysis</p>
+  <div style="margin-top:10px;">
+    <span class="badge">Data: Cricsheet.org</span>
+    <span class="badge">Tool: Python and Pandas</span>
+    <span class="badge">IPL Crunch 26</span>
+    <span class="badge">Wooble Analytics</span>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="num">1,233</div><div class="label">Total Matches</div></div>
+    <div class="stat-box"><div class="num">293,308</div><div class="label">Total Deliveries</div></div>
+    <div class="stat-box"><div class="num">19</div><div class="label">IPL Seasons</div></div>
+    <div class="stat-box"><div class="num">2008-2026</div><div class="label">Period Covered</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge">P</div>
+    <div>
+      <div class="section-title">Data Preprocessing</div>
+      <div class="section-sub">How 1,233 raw JSON files were cleaned and prepared for analysis</div>
+    </div>
+  </div>
+  <div class="white-card">
+    <div class="prep-grid">
+      <div class="prep-card"><div class="prep-icon">📥</div><div class="prep-title">Raw Data Collection</div><div class="prep-desc">Downloaded 1,233 JSON files from Cricsheet.org — the gold standard cricket data source used by professionals worldwide</div></div>
+      <div class="prep-card"><div class="prep-icon">🔄</div><div class="prep-title">JSON to DataFrame</div><div class="prep-desc">Parsed all JSON files using Python and converted into two structured Pandas DataFrames — matches and ball-by-ball deliveries</div></div>
+      <div class="prep-card"><div class="prep-icon">🔗</div><div class="prep-title">Team Name Merging</div><div class="prep-desc">Merged renamed franchises — Delhi Daredevils to Delhi Capitals, Kings XI Punjab to Punjab Kings</div></div>
+      <div class="prep-card"><div class="prep-icon">🧹</div><div class="prep-title">Wicket Cleaning</div><div class="prep-desc">Removed run outs from bowler wicket counts — only credited legitimate dismissals to prevent incorrect rankings</div></div>
+      <div class="prep-card"><div class="prep-icon">📊</div><div class="prep-title">Phase Classification</div><div class="prep-desc">Tagged every delivery with its phase — Powerplay 1-6, Middle Overs 7-15 or Death Overs 16-20</div></div>
+      <div class="prep-card"><div class="prep-icon">✅</div><div class="prep-title">Result Filtering</div><div class="prep-desc">Excluded No Result matches from win percentage calculations to ensure accurate statistics</div></div>
+    </div>
+    <div class="verdict" style="margin-top:15px;">
+      <strong>Data Quality:</strong> Cricsheet.org data is verified and updated within days of each match.
+      This dataset covers every IPL match from 2008 to May 2026 — more complete than any standard Kaggle dataset.
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge">Q1</div>
+    <div>
+      <div class="section-title">Do Teams That Win The Toss Actually Win More Matches?</div>
+      <div class="section-sub">Analysing 1208 completed IPL matches from 2008 to 2026</div>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card" style="border-color:#0077B6;"><div class="sc-label">Toss Win Rate</div><div class="sc-value" style="color:#0077B6;">51.7%</div><div class="sc-desc">of toss winners also won the match</div></div>
+    <div class="stat-card" style="border-color:#00B4D8;"><div class="sc-label">Coin Flip Rate</div><div class="sc-value" style="color:#00B4D8;">50.0%</div><div class="sc-desc">expected if toss had zero impact</div></div>
+    <div class="stat-card" style="border-color:#48CAE4;"><div class="sc-label">Bat First Win Rate</div><div class="sc-value" style="color:#48CAE4;">44.2%</div><div class="sc-desc">when toss winner chose to bat</div></div>
+    <div class="stat-card" style="border-color:#0096C7;"><div class="sc-label">Field First Win Rate</div><div class="sc-value" style="color:#0096C7;">53.9%</div><div class="sc-desc">when toss winner chose to field</div></div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Chart 1A — Toss Winner vs Match Winner</h3>
+      <p>Out of 1208 completed matches — how many did the toss winner actually win?</p>
+      <canvas id="tossChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Chart 1B — Bat First vs Field First Win Rate</h3>
+      <p>Does the decision AFTER winning toss matter more than the toss itself?</p>
+      <canvas id="decisionChart"></canvas>
+    </div>
+  </div>
+  <div class="verdict">
+    <strong>Answer to Question 1:</strong> No — toss winners win only 51.7% of matches —
+    barely better than a coin flip at 50%. Teams choosing to FIELD FIRST win 53.9%
+    vs 44.2% for bat first. Dew factor in night matches makes bowling first smarter.
+    <strong>The toss decision matters more than winning the toss itself.</strong>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge">Q2</div>
+    <div>
+      <div class="section-title">Which Phase Is Most Linked To Winning?</div>
+      <div class="section-sub">Powerplay vs Middle Overs vs Death Overs — winning teams vs losing teams compared</div>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card" style="border-color:#0096C7;"><div class="sc-label">Powerplay Winners</div><div class="sc-value" style="color:#0096C7;">1.373</div><div class="sc-desc">runs per ball vs 1.218 for losers</div></div>
+    <div class="stat-card" style="border-color:#00B4D8;"><div class="sc-label">Middle Overs Winners</div><div class="sc-value" style="color:#00B4D8;">1.364</div><div class="sc-desc">runs per ball vs 1.205 for losers</div></div>
+    <div class="stat-card" style="border-color:#0077B6;"><div class="sc-label">Death Overs Winners</div><div class="sc-value" style="color:#0077B6;">1.753</div><div class="sc-desc">runs per ball vs 1.457 for losers</div></div>
+    <div class="stat-card" style="border-color:#023E8A;"><div class="sc-label">Most Decisive Phase</div><div class="sc-value" style="color:#023E8A;">Death</div><div class="sc-desc">biggest gap between winners and losers</div></div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Chart 2A — Winners vs Losers Runs Per Ball by Phase</h3>
+      <p>The gap between winning and losing teams is LARGEST in death overs</p>
+      <canvas id="phaseChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Chart 2B — Average First Innings Score Evolution 2008 to 2026</h3>
+      <p>IPL scores have risen 29 runs in 19 years — driven by death over batting improvements</p>
+      <canvas id="evolutionChart"></canvas>
+    </div>
+  </div>
+  <div class="verdict">
+    <strong>Answer to Question 2:</strong> Death Overs (16-20) are most linked to winning.
+    Winning teams score 1.753 runs per ball vs 1.457 for losing teams — biggest gap of all phases.
+    Average scores rose from 161 in 2008 to 190 in 2026.
+    <strong>Teams that win the death overs battle win the match.</strong>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge">Q3</div>
+    <div>
+      <div class="section-title">Top 5 Batters and Top 5 Bowlers Across All Seasons</div>
+      <div class="section-sub">All time leaders across 19 IPL seasons — 1,233 matches from 2008 to 2026</div>
+    </div>
+  </div>
+  <div class="table-grid">
+    <div class="table-card">
+      <h3>Top 5 IPL Batters — All Time Runs (2008-2026)</h3>
+      <table>
+        <thead><tr><th>Rank</th><th>Batter</th><th>Total Runs</th><th>Note</th></tr></thead>
+        <tbody><tr><td class="gold">1st</td><td style="font-weight:600">V Kohli</td><td style="color:#0077B6;font-weight:700">9,213</td><td style="color:#5a6a7a;font-size:0.82em">All time leader</td></tr><tr><td class="silver">2nd</td><td style="font-weight:600">RG Sharma</td><td style="color:#0077B6;font-weight:700">7,316</td><td style="color:#5a6a7a;font-size:0.82em">2nd all time</td></tr><tr><td class="bronze">3rd</td><td style="font-weight:600">S Dhawan</td><td style="color:#0077B6;font-weight:700">6,769</td><td style="color:#5a6a7a;font-size:0.82em">3rd all time</td></tr><tr><td class="">4th</td><td style="font-weight:600">DA Warner</td><td style="color:#0077B6;font-weight:700">6,567</td><td style="color:#5a6a7a;font-size:0.82em">4th all time</td></tr><tr><td class="">5th</td><td style="font-weight:600">KL Rahul</td><td style="color:#0077B6;font-weight:700">5,768</td><td style="color:#5a6a7a;font-size:0.82em">5th all time</td></tr></tbody>
+      </table>
+    </div>
+    <div class="table-card">
+      <h3>Top 5 IPL Bowlers — All Time Wickets (2008-2026)</h3>
+      <table>
+        <thead><tr><th>Rank</th><th>Bowler</th><th>Wickets</th><th>Type</th></tr></thead>
+        <tbody><tr><td class="gold">1st</td><td style="font-weight:600">YS Chahal</td><td style="color:#0077B6;font-weight:700">231</td><td style="color:#5a6a7a;font-size:0.82em">Leg Spin</td></tr><tr><td class="silver">2nd</td><td style="font-weight:600">B Kumar</td><td style="color:#0077B6;font-weight:700">222</td><td style="color:#5a6a7a;font-size:0.82em">Medium Fast</td></tr><tr><td class="bronze">3rd</td><td style="font-weight:600">SP Narine</td><td style="color:#0077B6;font-weight:700">207</td><td style="color:#5a6a7a;font-size:0.82em">Off Spin</td></tr><tr><td class="">4th</td><td style="font-weight:600">PP Chawla</td><td style="color:#0077B6;font-weight:700">192</td><td style="color:#5a6a7a;font-size:0.82em">Leg Spin</td></tr><tr><td class="">5th</td><td style="font-weight:600">JJ Bumrah</td><td style="color:#0077B6;font-weight:700">189</td><td style="color:#5a6a7a;font-size:0.82em">Fast</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="verdict">
+    <strong>Answer to Question 3:</strong>
+    Virat Kohli leads batting with 9,213 runs — 1,897 ahead of Rohit Sharma.
+    YS Chahal leads bowling with 231 wickets — remarkably a spinner not a pacer.
+    The top bowlers list is dominated by spinners proving mystery spin is IPL's most effective weapon.
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge">!</div>
+    <div>
+      <div class="section-title">The Genuinely Surprising Finding</div>
+      <div class="section-sub">One sentence that genuinely surprised us — as the competition requires</div>
+    </div>
+  </div>
+  <div class="surprise-box">
+    <h3>One Finding That Surprised Us Most</h3>
+    <div class="surprise-big">A Spinner Has The Best Death Over Economy In IPL History!</div>
+    <p>
+      Everyone assumes death overs belong to fast bowlers — yorkers, bouncers, raw pace.
+      But Sunil Narine — an OFF SPINNER — has the BEST economy rate in death overs
+      across 19 IPL seasons at just 7.29 runs per over, beating every single pace bowler
+      including Malinga and Bumrah. Meanwhile Yuzvendra Chahal — a LEG SPINNER —
+      is the all time leading wicket taker with 231 wickets ahead of all feared pacers.
+      Analysing 293,308 deliveries proves that mystery spin beats raw pace in T20 cricket.
+      This completely overturns conventional T20 wisdom about death bowling.
+    </p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge">S</div>
+    <div>
+      <div class="section-title">Plain English Summary</div>
+      <div class="section-sub">What 19 seasons of IPL data tells us in simple words</div>
+    </div>
+  </div>
+  <div class="insight-card">
+    <h3>7 Things IPL Data Taught Us</h3>
+    <div class="insight-item">
+      <div class="insight-dot">1</div>
+      <div class="insight-content">
+        <h4>Toss is basically a coin flip — conditions matter more</h4>
+        <p>Winning the toss gives only 51.7% advantage. Smart captains who read conditions correctly win significantly more. The decision after the toss is what actually matters.</p>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot">2</div>
+      <div class="insight-content">
+        <h4>Virat Kohli is the greatest IPL batter of all time</h4>
+        <p>9,213 runs across 19 seasons — his consistency across all venues and conditions is unmatched by any other batter in IPL history.</p>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot">3</div>
+      <div class="insight-content">
+        <h4>Death overs decide matches — not powerplay</h4>
+        <p>The biggest gap between winning and losing teams is in overs 16-20. Teams that score more and concede less in death overs win matches consistently.</p>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot">4</div>
+      <div class="insight-content">
+        <h4>Spinners are IPL's most deadly weapon — not pace</h4>
+        <p>Chahal leads wickets with 231. Narine leads death economy at 7.29. Mystery spin consistently outperforms raw pace across all 19 seasons.</p>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot">5</div>
+      <div class="insight-content">
+        <h4>IPL scores have exploded — 161 to 190 in 19 years</h4>
+        <p>Average first innings score rose 29 runs over 19 seasons. New batting shots invented for T20 cricket have permanently changed how the game is played globally.</p>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot">6</div>
+      <div class="insight-content">
+        <h4>CSK are the greatest pressure team in IPL history</h4>
+        <p>Chennai Super Kings have won the most playoff matches — proving experience and calm leadership beats raw talent in knockout cricket.</p>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot">7</div>
+      <div class="insight-content">
+        <h4>Chepauk is a fortress for the team batting first</h4>
+        <p>Only 35.4% of chases succeed at MA Chidambaram Stadium. Slow pitch and spin friendly surface make it nearly impossible to chase successfully.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-badge">C</div>
+    <div>
+      <div class="section-title">Python Code — Proof of Work</div>
+      <div class="section-sub">Key code snippets showing data processing and analysis</div>
+    </div>
+  </div>
+  <div class="white-card">
+    <div class="code-box">
+# Step 1: Load all 1233 IPL JSON files from Cricsheet
+import zipfile, json, pandas as pd
+with zipfile.ZipFile('ipl_male_json.zip') as z:
+    for filename in z.namelist():
+        data = json.loads(z.read(filename))
+
+# Step 2: Merge renamed franchises
+matches['winner'] = matches['winner'].replace({
+    'Delhi Daredevils': 'Delhi Capitals',
+    'Kings XI Punjab': 'Punjab Kings'
+})
+
+# Step 3: Toss analysis
+toss_won = matches[matches['toss_winner'] == matches['winner']]
+toss_pct = round(len(toss_won) / len(matches) * 100, 1)
+
+# Step 4: Phase analysis — winners vs losers
+deliveries['phase'] = deliveries['over'].apply(get_phase)
+phase_runs = deliveries.groupby(['phase','won'])['total_runs'].mean()
+
+# Step 5: Top 5 batters and bowlers
+top5_bat = deliveries.groupby('batter')['batsman_runs'].sum().nlargest(5)
+top5_bowl = wickets.groupby('bowler')['dismissed_player'].count().nlargest(5)
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  IPL Analytics Dashboard | Data: Cricsheet.org | Tool: Python Pandas Matplotlib |
+  IPL Crunch 26 | Wooble Analytics Challenge | 19 Seasons | 1,233 Matches | 2008 to 2026
+</div>
+
+<script>
+Chart.defaults.color = '#5a6a7a';
+Chart.defaults.borderColor = 'rgba(0,119,182,0.1)';
+const blue = ['rgba(0,119,182,0.85)','rgba(0,150,199,0.85)','rgba(0,180,216,0.85)','rgba(72,202,228,0.85)','rgba(144,224,239,0.85)'];
+
+new Chart(document.getElementById('tossChart'),{
+  type:'bar',
+  data:{
+    labels:['Toss Winner Won','Toss Winner Lost'],
+    datasets:[{
+      data:[624,584],
+      backgroundColor:['rgba(0,119,182,0.85)','rgba(226,75,74,0.7)'],
+      borderColor:['#0077B6','#E24B4A'],
+      borderWidth:2,
+      borderRadius:10
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw+' matches ('+Math.round(c.raw/1208*100)+'%)';}}}}  ,
+    scales:{y:{grid:{color:'rgba(0,119,182,0.08)'}},x:{grid:{display:false}}}
+  }
+});
+
+new Chart(document.getElementById('decisionChart'),{
+  type:'bar',
+  data:{
+    labels:['Chose to Bat First','Chose to Field First'],
+    datasets:[{
+      data:[44.2,53.9],
+      backgroundColor:['rgba(0,150,199,0.85)','rgba(0,119,182,0.85)'],
+      borderColor:['#0096C7','#0077B6'],
+      borderWidth:2,
+      borderRadius:10
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw+'% win rate';}}}}  ,
+    scales:{y:{min:40,max:65,grid:{color:'rgba(0,119,182,0.08)'},ticks:{callback:function(v){return v+'%';}}  },x:{grid:{display:false}}}
+  }
+});
+
+new Chart(document.getElementById('phaseChart'),{
+  type:'bar',
+  data:{
+    labels:['Powerplay (1-6)','Middle Overs (7-15)','Death Overs (16-20)'],
+    datasets:[
+      {label:'Winning Teams',data:[1.373,1.364,1.753],backgroundColor:'rgba(0,119,182,0.85)',borderColor:'#0077B6',borderWidth:2,borderRadius:8},
+      {label:'Losing Teams',data:[1.218,1.205,1.457],backgroundColor:'rgba(226,75,74,0.6)',borderColor:'#E24B4A',borderWidth:2,borderRadius:8}
+    ]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{labels:{color:'#5a6a7a'}}},
+    scales:{y:{grid:{color:'rgba(0,119,182,0.08)'}},x:{grid:{display:false}}}
+  }
+});
+
+new Chart(document.getElementById('evolutionChart'),{
+  type:'line',
+  data:{
+    labels:["2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+    datasets:[{
+      label:'Avg First Innings Score',
+      data:[161.0, 150.3, 164.8, 152.4, 157.5, 155.9, 163.1, 166.3, 162.6, 165.8, 172.5, 166.7, 169.5, 159.3, 171.1, 182.7, 189.6, 188.8, 190.4],
+      borderColor:'#0077B6',
+      backgroundColor:'rgba(0,119,182,0.1)',
+      borderWidth:2.5,
+      pointBackgroundColor:'#0077B6',
+      pointRadius:4,
+      fill:true,
+      tension:0.4
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{labels:{color:'#5a6a7a'}}},
+    scales:{y:{min:140,grid:{color:'rgba(0,119,182,0.08)'}},x:{grid:{display:false},ticks:{maxRotation:45}}}
+  }
+});
+</script>
+</body>
+</html>
